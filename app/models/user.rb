@@ -1,22 +1,4 @@
 class User < ApplicationRecord
-  # Include default devise modules. Others available are:
-  # :confirmable, :lockable, :timeoutable, :trackable and :omniauthable
-  devise :database_authenticatable, :registerable,
-         :recoverable, :rememberable, :validatable
-
-  has_many :devices, dependent: :delete_all
-  has_many :events, dependent: :destroy
-  has_many :maintainces, dependent: :delete_all
-  has_many :salaries, dependent: :destroy
-
-  validates_presence_of :full_name, :email
-  validates :email, uniqueness: true
-
-# filter for select people to notify after a meeting has been programmed
-  scope :telephoned, ->(name) { where("full_name = ?", name) }
-# filter active users
-  scope :active, -> { where(can_login: CAN_LOGIN) }
-
   CAN_LOGIN = 'si'.freeze
   CANNOT_LOGIN = 'no'.freeze
 
@@ -44,9 +26,24 @@ class User < ApplicationRecord
     is_operario_br?: 'OPERARIO DE BARRIDO Y RECOLECCIÓN'
   }.freeze
 
+  devise :database_authenticatable, :registerable,
+         :recoverable, :rememberable, :validatable
+
+  has_many :devices, dependent: :delete_all
+  has_many :events, dependent: :destroy
+  has_many :maintainces, dependent: :delete_all
+  has_many :salaries, dependent: :destroy
+
+  validates :full_name, presence: true
+  validates :email, presence: true, uniqueness: true
+
+  scope :telephoned, ->(name) { where(full_name: name) }
+  scope :active, -> { where(can_login: CAN_LOGIN) }
+  scope :inactive, -> { where(can_login: CANNOT_LOGIN) }
+
   POSITION_PREDICATES.each do |predicate, expected_position|
     define_method(predicate) do
-      true if position == expected_position
+      position == expected_position
     end
   end
 end
