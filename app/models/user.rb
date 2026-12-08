@@ -33,8 +33,10 @@ class User < ApplicationRecord
   has_many :events, dependent: :destroy
   has_many :maintainces, dependent: :delete_all
   has_many :salaries, dependent: :destroy
+  has_many :vacations, dependent: :destroy
 
-  validates :full_name, presence: true
+  validates :full_name, :type_of_id, :number_of_id, :telephone,
+            :position, :date_of_birth, :working_since, presence: true
   validates :email, presence: true, uniqueness: true
 
   scope :telephoned, ->(name) { where(full_name: name) }
