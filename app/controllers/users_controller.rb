@@ -37,10 +37,9 @@ class UsersController < ApplicationController
   end
 
   def reset_password
-    @user.password = '123456'
-    @user.save
+    @user.send_reset_password_instructions
     respond_to do |format|
-      format.html { redirect_to users_index_path, info: t('app_common.models.users.actions.changed_password')}
+      format.html { redirect_to users_index_path, notice: 'Password reset instructions have been sent to the user.' }
       format.json { head :no_content }
     end
   end

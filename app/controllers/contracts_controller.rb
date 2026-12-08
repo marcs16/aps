@@ -17,8 +17,6 @@ class ContractsController < ApplicationController
   # GET /contracts/1
   # GET /contracts/1.json
   def show
-    rate = calculate_percentaje(@contract.executed_value, @contract.value)
-    @contract.execution_rate = rate
   end
 
   # GET /contracts/new
@@ -28,15 +26,12 @@ class ContractsController < ApplicationController
 
   # GET /contracts/1/edit
   def edit
-    rate = calculate_percentaje(@contract.executed_value, @contract.value)
   end
 
   # POST /contracts
   # POST /contracts.json
   def create
     @contract = Contract.new(contract_params)
-    rate = calculate_percentaje(@contract.executed_value, @contract.value)
-    @contract.execution_rate = rate
     respond_to do |format|
       if @contract.save
 
@@ -53,8 +48,6 @@ class ContractsController < ApplicationController
   # PATCH/PUT /contracts/1.json
   def update
     respond_to do |format|
-      rate = calculate_percentaje(@contract.executed_value, @contract.value)
-      @contract.execution_rate = rate
       if @contract.update(contract_params)
         format.html { redirect_to @contract, info:  t('app_common.models.contracts.actions.updated') }
         format.json { render :show, status: :ok, location: @contract }
@@ -74,14 +67,6 @@ class ContractsController < ApplicationController
       format.json { head :no_content }
     end
   end
-  protected
-
-  def calculate_percentaje(execution_value, whole_value)
-    percentaje = execution_value.delete('.').to_f*100
-    percentaje = percentaje/whole_value.delete('.').to_f
-    return percentaje
-  end
-
   private
     # Use callbacks to share common setup or constraints between actions.
     def set_contract

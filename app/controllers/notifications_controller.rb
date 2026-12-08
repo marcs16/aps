@@ -29,7 +29,7 @@ class NotificationsController < ApplicationController
 
     # Only allow a list of trusted parameters through.
     def notification_params
-      params.require(:notification).permit(:message, :notification_origin, :origin_id, :user_id =>[])
+      params.require(:notification).permit(:message, :notification_origin, :origin_id, user_id: [])
     end
 
 end
