@@ -6,7 +6,13 @@ RSpec.describe LanguagesController, type: :controller do
       email: 'languages@example.com',
       password: 'Password123!',
       full_name: 'Languages Admin',
-      position: 'GERENTE'
+      type_of_id: 'Test ID',
+      number_of_id: 'TEST-ID-101',
+      telephone: 'TEST-PHONE-101',
+      position: 'GERENTE',
+      date_of_birth: '01/01/1990',
+      working_since: '01/01/2020',
+      can_login: User::CAN_LOGIN
     )
   end
 
