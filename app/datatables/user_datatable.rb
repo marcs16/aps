@@ -32,7 +32,7 @@ class UserDatatable < AjaxDatatablesRails::ActiveRecord
         telephone: record.telephone,
         date_of_birth: record.date_of_birth,
         working_since: record.working_since,
-        links: actions(record).to_s.html_safe
+        links: actions(record).html_safe
       }
     end
   end
@@ -49,57 +49,38 @@ class UserDatatable < AjaxDatatablesRails::ActiveRecord
 
   def get_actions_by_position(user, record)
     if user.is_cooradmin_fin? || user.is_aux_th?
-      edit_link = "<a href='#{options[:edit].gsub('_', record.id.to_s)}'><i class='fa fa-edit'></i></a>"
-      reset_link = @view.link_to(
-        "<i class='fa fa-lock'></i>".html_safe,
-        users_reset_password_path(record),
-        method: :post
-      )
-      disable_link = @view.link_to(
-        "<i class='fa fa-toggle-off'></i>".html_safe,
-        user_disable_path(record),
-        method: :patch,
-        data: { confirm: t('app_common.tables.confirm') }
-      )
-
-      "#{edit_link} | #{reset_link} | #{disable_link}"
+      actions = "<a href='#{options[:edit].gsub('_', record.id.to_s)}'><i class='fa fa-edit'></i></a>"
+      actions += " | <a data-method='post' href='#{users_reset_password_path(record)}'><i class='fa fa-lock'></i></a>"
+      actions += " | <a data-method='patch' data-confirm='#{t('app_common.tables.confirm')}' href='#{user_disable_path(record)}'><i class='fa fa-toggle-off'></i></a>"
+      actions
     elsif read_only_user?(user)
       "&nbsp;&nbsp;&nbsp;<a>#{t('app_common.tables.no_options')}</a>"
-    else
-      ''
     end
   end
 
   def get_raw_by_position(user)
-    return User.active if user.is_aux_th? || user.is_cooradmin_fin?
-    return User.active if broad_user_access?(user)
-    return User.where(id: user.id) if self_only_user?(user)
-
-    User.none
+    if user.is_aux_th? || user.is_cooradmin_fin? || broad_user_access?(user)
+      User.active
+    elsif limited_user_access?(user)
+      User.where(id: user.id)
+    else
+      User.none
+    end
   end
 
   def broad_user_access?(user)
-    user.is_gerente? ||
-      user.is_subgerente? ||
-      user.is_coorcomer_soc? ||
-      user.is_coortec_ambac? ||
-      user.is_coortec_ambas? ||
-      user.is_prof_contratacion? ||
-      user.is_prof_tic?
+    user.is_gerente? || user.is_subgerente? || user.is_coorcomer_soc? ||
+      user.is_coortec_ambac? || user.is_coortec_ambas? ||
+      user.is_prof_contratacion? || user.is_prof_tic?
   end
 
-  def self_only_user?(user)
-    user.is_prof_proyectos? ||
-      user.is_prof_sig? ||
-      user.is_aux_sst? ||
-      user.is_aux_gesdoc? ||
-      user.is_aux_comercial? ||
-      user.is_aux_servgen? ||
-      user.is_aux_recaudo? ||
-      user.is_aux_almacen?
+  def limited_user_access?(user)
+    user.is_prof_proyectos? || user.is_prof_sig? || user.is_aux_sst? ||
+      user.is_aux_gesdoc? || user.is_aux_comercial? || user.is_aux_servgen? ||
+      user.is_aux_recaudo? || user.is_aux_almacen?
   end
 
   def read_only_user?(user)
-    broad_user_access?(user) || self_only_user?(user)
+    broad_user_access?(user) || limited_user_access?(user)
   end
 end

@@ -5,32 +5,30 @@ RSpec.describe Ability do
     user = User.new(id: 1, position: 'GERENTE')
     ability = described_class.new(user)
 
-    expect(ability.can?(:manage, Event.new)).to be(true)
+    expect(ability.can?(:manage, Contract)).to be(true)
   end
 
-  it 'allows a regular event user to update only owned events' do
-    user = User.new(id: 10, position: 'SUBGERENTE')
+  it 'allows eligible users to update only their own events' do
+    user = User.new(id: 1, position: 'SUBGERENTE')
     ability = described_class.new(user)
 
-    expect(ability.can?(:update, Event.new(user_id: 10))).to be(true)
-    expect(ability.can?(:update, Event.new(user_id: 20))).to be(false)
+    expect(ability.can?(:update, Event.new(user_id: 1))).to be(true)
+    expect(ability.can?(:update, Event.new(user_id: 2))).to be(false)
   end
 
-  it 'does not mutate salary ownership while checking permissions' do
-    user = User.new(id: 10, position: 'AUXILIAR DE SEGURIDAD Y SALUD EN EL TRABAJO')
-    salary = Salary.new(user_id: 20)
+  it 'limits salary access to the current user for restricted roles' do
+    user = User.new(id: 1, position: 'AUXILIAR DE SEGURIDAD Y SALUD EN EL TRABAJO')
     ability = described_class.new(user)
 
-    expect(ability.can?(:read, salary)).to be(false)
-    expect(salary.user_id).to eq(20)
+    expect(ability.can?(:read, Salary.new(user_id: 1))).to be(true)
+    expect(ability.can?(:read, Salary.new(user_id: 2))).to be(false)
   end
 
-  it 'does not mutate vacation ownership while checking permissions' do
-    user = User.new(id: 10, position: 'AUXILIAR DE SEGURIDAD Y SALUD EN EL TRABAJO')
-    vacation = Vacation.new(user_id: 20)
+  it 'limits vacation access to the current user for restricted roles' do
+    user = User.new(id: 1, position: 'AUXILIAR DE SEGURIDAD Y SALUD EN EL TRABAJO')
     ability = described_class.new(user)
 
-    expect(ability.can?(:read, vacation)).to be(false)
-    expect(vacation.user_id).to eq(20)
+    expect(ability.can?(:read, Vacation.new(user_id: 1))).to be(true)
+    expect(ability.can?(:read, Vacation.new(user_id: 2))).to be(false)
   end
 end

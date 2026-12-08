@@ -27,7 +27,7 @@ class EventsController < ApplicationController
 
     respond_to do |format|
       if @event.save
-        Events::NotifyMembers.new(@event).call
+        Events::NotifyParticipants.new(@event).call
 
         format.html { redirect_to @event, success: t('app_common.models.events.actions.created') }
         format.json { render :show, status: :created, location: @event }
@@ -41,7 +41,7 @@ class EventsController < ApplicationController
   def update
     respond_to do |format|
       if @event.update(event_params)
-        Events::NotifyMembers.new(@event).call
+        Events::NotifyParticipants.new(@event).call
 
         format.html { redirect_to @event, info: t('app_common.models.events.actions.updated') }
         format.json { render :show, status: :ok, location: @event }

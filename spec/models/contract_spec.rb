@@ -7,9 +7,9 @@ RSpec.describe Contract, type: :model do
 
   it 'calculates the execution rate before validation' do
     contract = described_class.new(
-      code: 'APS-TEST-1',
+      code: 'C-001',
       contractor: 'Contractor',
-      object: 'Test contract',
+      object: 'Object',
       value: '1000',
       executed_value: '250'
     )
@@ -19,11 +19,11 @@ RSpec.describe Contract, type: :model do
     expect(contract.execution_rate.to_f).to eq(25.0)
   end
 
-  it 'sets execution rate to zero when total value is zero' do
+  it 'returns zero execution rate when total value is zero' do
     contract = described_class.new(
-      code: 'APS-TEST-2',
+      code: 'C-002',
       contractor: 'Contractor',
-      object: 'Test contract',
+      object: 'Object',
       value: '0',
       executed_value: '250'
     )

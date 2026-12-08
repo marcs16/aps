@@ -32,7 +32,7 @@ class DisabledUserDatatable < AjaxDatatablesRails::ActiveRecord
         telephone: record.telephone,
         date_of_birth: record.date_of_birth,
         working_since: record.disabled_since,
-        links: actions(record).to_s.html_safe
+        links: actions(record).html_safe
       }
     end
   end
@@ -47,11 +47,7 @@ class DisabledUserDatatable < AjaxDatatablesRails::ActiveRecord
     user = options[:current_user]
 
     if user.is_cooradmin_fin? || user.is_aux_th?
-      @view.link_to(
-        "<i class='fa fa-toggle-on'></i>".html_safe,
-        user_enable_path(record),
-        method: :patch
-      )
+      "<a data-method='patch' href='#{user_enable_path(record)}'><i class='fa fa-toggle-on'></i></a>"
     else
       "&nbsp;&nbsp;&nbsp;<a>#{t('app_common.tables.no_options')}</a>"
     end
