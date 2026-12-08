@@ -49,38 +49,23 @@ class UserDatatable < AjaxDatatablesRails::ActiveRecord
 
   def get_actions_by_position(user, record)
     if user.is_cooradmin_fin? || user.is_aux_th?
-      actions = "<a href='#{options[:edit].gsub('_', record.id.to_s)}'><i class='fa fa-edit'></i></a>"
-      actions += " | <a data-method='post' href='#{users_reset_password_path(record)}'><i class='fa fa-lock'></i></a>"
-      actions += " | <a data-method='patch' data-confirm='#{t('app_common.tables.confirm')}' href='#{user_disable_path(record)}'><i class='fa fa-toggle-off'></i></a>"
-      actions
-    elsif read_only_user?(user)
+      links = "<a href='#{options[:edit].gsub('_', record.id.to_s)}'><i class='fa fa-edit'></i></a>"
+      links += " | <a data-method='post' rel='nofollow' href='#{users_reset_password_path(record)}'><i class='fa fa-lock'></i></a>"
+      links += " | <a data-method='patch' rel='nofollow' data-confirm='#{t('app_common.tables.confirm')}' href='#{user_disable_path(record)}'><i class='fa fa-toggle-off'></i></a>"
+      links
+    else
       "&nbsp;&nbsp;&nbsp;<a>#{t('app_common.tables.no_options')}</a>"
     end
   end
 
   def get_raw_by_position(user)
-    if user.is_aux_th? || user.is_cooradmin_fin? || broad_user_access?(user)
+    if user.is_aux_th? || user.is_cooradmin_fin? ||
+       user.is_gerente? || user.is_subgerente? || user.is_coorcomer_soc? ||
+       user.is_coortec_ambac? || user.is_coortec_ambas? ||
+       user.is_prof_contratacion? || user.is_prof_tic?
       User.active
-    elsif limited_user_access?(user)
-      User.where(id: user.id)
     else
-      User.none
+      User.where(id: user.id)
     end
-  end
-
-  def broad_user_access?(user)
-    user.is_gerente? || user.is_subgerente? || user.is_coorcomer_soc? ||
-      user.is_coortec_ambac? || user.is_coortec_ambas? ||
-      user.is_prof_contratacion? || user.is_prof_tic?
-  end
-
-  def limited_user_access?(user)
-    user.is_prof_proyectos? || user.is_prof_sig? || user.is_aux_sst? ||
-      user.is_aux_gesdoc? || user.is_aux_comercial? || user.is_aux_servgen? ||
-      user.is_aux_recaudo? || user.is_aux_almacen?
-  end
-
-  def read_only_user?(user)
-    broad_user_access?(user) || limited_user_access?(user)
   end
 end

@@ -1,17 +1,21 @@
 require 'rails_helper'
 
 RSpec.describe Contract, type: :model do
-  it { is_expected.to validate_presence_of(:code) }
-  it { is_expected.to validate_presence_of(:contractor) }
-  it { is_expected.to validate_presence_of(:object) }
+  it 'requires code, contractor and object' do
+    contract = described_class.new
+    expect(contract).not_to be_valid
+    expect(contract.errors[:code]).to be_present
+    expect(contract.errors[:contractor]).to be_present
+    expect(contract.errors[:object]).to be_present
+  end
 
   it 'calculates the execution rate before validation' do
     contract = described_class.new(
-      code: 'C-001',
-      contractor: 'Contractor',
-      object: 'Object',
-      value: '1000',
-      executed_value: '250'
+      code: 'APS-100',
+      contractor: 'Example SAS',
+      object: 'Maintenance',
+      value: '100000',
+      executed_value: '25000'
     )
 
     contract.valid?
@@ -19,13 +23,13 @@ RSpec.describe Contract, type: :model do
     expect(contract.execution_rate.to_f).to eq(25.0)
   end
 
-  it 'returns zero execution rate when total value is zero' do
+  it 'uses zero when total value is zero' do
     contract = described_class.new(
-      code: 'C-002',
-      contractor: 'Contractor',
-      object: 'Object',
+      code: 'APS-101',
+      contractor: 'Example SAS',
+      object: 'Maintenance',
       value: '0',
-      executed_value: '250'
+      executed_value: '100'
     )
 
     contract.valid?

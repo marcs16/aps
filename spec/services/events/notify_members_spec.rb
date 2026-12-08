@@ -1,31 +1,53 @@
 require 'rails_helper'
 
 RSpec.describe Events::NotifyMembers do
-  it 'creates one notification for the event members' do
-    user = User.create!(
+  let(:password) { SecureRandom.hex(8) }
+
+  let!(:owner) do
+    User.create!(
+      email: 'owner@example.com',
+      password: password,
+      password_confirmation: password,
+      full_name: 'Owner User',
+      type_of_id: 'Cedula de ciudadania',
+      number_of_id: '1000000030',
+      telephone: '3000000030',
+      position: 'GERENTE',
+      date_of_birth: '01/01/1990',
+      working_since: '01/01/2020'
+    )
+  end
+
+  let!(:member) do
+    member_password = SecureRandom.hex(8)
+
+    User.create!(
       email: 'member@example.com',
-      password: 'Password123!',
+      password: member_password,
+      password_confirmation: member_password,
       full_name: 'Member User',
       type_of_id: 'Cedula de ciudadania',
-      number_of_id: '1000000010',
-      telephone: '3000000010',
+      number_of_id: '1000000031',
+      telephone: '3000000031',
       position: 'SUBGERENTE',
       date_of_birth: '01/01/1990',
-      working_since: '01/01/2020',
-      can_login: User::CAN_LOGIN
+      working_since: '01/01/2020'
     )
+  end
 
+  it 'creates one notification for matching event members' do
     event = Event.create!(
+      user: owner,
       title: 'Operations Review',
-      start_date: 1.day.from_now,
-      end_date: 1.day.from_now + 1.hour,
-      members: [user.full_name].to_json,
-      user: user
+      start_date: 1.hour.from_now,
+      end_date: 2.hours.from_now,
+      members: [member.full_name].to_json
     )
 
-    expect { described_class.new(event).call }
-      .to change(Notification, :count).by(1)
+    expect { described_class.new(event).call }.to change(Notification, :count).by(1)
 
-    expect(Notification.last.user_id).to contain_exactly(user.id)
+    notification = Notification.last
+    expect(notification.message).to eq(event.title)
+    expect(notification.user_id).to eq([member.id])
   end
 end

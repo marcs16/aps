@@ -4,12 +4,8 @@ class Ability
   include CanCan::Ability
 
   def initialize(user)
-    alias_action :create, :read, :show, :update, to: :cru
-    alias_action :read, :show, to: :resh
-    alias_action :read, :update, to: :reup
-    alias_action :read, :show, :update, to: :reshup
-
     user ||= User.new
+    define_aliases
 
     if user.is_gerente?
       can :manage, :all
@@ -29,21 +25,7 @@ class Ability
       can :resh, Vacation
       can :resh, Contract
       event_abilities(user)
-    elsif user.is_coorcomer_soc?
-      can :resh, User
-      can :disabled_users_index, User
-      can :resh, Salary
-      can :resh, Vacation
-      can :resh, Contract
-      event_abilities(user)
-    elsif user.is_coortec_ambac?
-      can :resh, User
-      can :disabled_users_index, User
-      can :resh, Salary
-      can :resh, Vacation
-      can :resh, Contract
-      event_abilities(user)
-    elsif user.is_coortec_ambas?
+    elsif user.is_coorcomer_soc? || user.is_coortec_ambac? || user.is_coortec_ambas?
       can :resh, User
       can :disabled_users_index, User
       can :resh, Salary
@@ -56,13 +38,7 @@ class Ability
       can :resh, Vacation
       can :cru, Contract
       event_abilities(user)
-    elsif user.is_prof_proyectos?
-      can :resh, User
-      can :resh, Salary
-      can :resh, Vacation
-      can :resh, Contract
-      event_abilities(user)
-    elsif user.is_prof_sig?
+    elsif user.is_prof_proyectos? || user.is_prof_sig?
       can :resh, User
       can :resh, Salary
       can :resh, Vacation
@@ -80,14 +56,10 @@ class Ability
       can :cru, Maintaince
       can :export_maintainces, Maintaince
       event_abilities(user)
-    elsif user.is_aux_sst?
+    elsif user.is_aux_sst? || user.is_aux_gesdoc?
       can :resh, User
-      own_salary_and_vacation_abilities(user)
-      can :resh, Contract
-      event_abilities(user)
-    elsif user.is_aux_gesdoc?
-      can :resh, User
-      own_salary_and_vacation_abilities(user)
+      owned_read(Salary, user)
+      owned_read(Vacation, user)
       can :resh, Contract
       event_abilities(user)
     elsif user.is_aux_th?
@@ -101,33 +73,26 @@ class Ability
       can [:cru, :show], Vacation
       can :resh, Contract
       event_abilities(user)
-    elsif user.is_aux_comercial?
+    elsif user.is_aux_comercial? || user.is_aux_servgen? || user.is_aux_recaudo?
       can :resh, User
-      own_salary_and_vacation_abilities(user)
-      event_abilities(user)
-    elsif user.is_aux_servgen?
-      can :resh, User
-      own_salary_and_vacation_abilities(user)
-      event_abilities(user)
-    elsif user.is_aux_recaudo?
-      can :resh, User
-      own_salary_and_vacation_abilities(user)
+      owned_read(Salary, user)
+      owned_read(Vacation, user)
       event_abilities(user)
     elsif user.is_aux_almacen?
       can :resh, User
-      own_salary_and_vacation_abilities(user)
+      owned_read(Salary, user)
+      owned_read(Vacation, user)
       can :resh, Device
       can :report_devices, Device
       can :resh, Maintaince
       can :export_maintainces, Maintaince
       event_abilities(user)
     elsif user.is_conductor? || user.is_operario_pta? || user.is_operario_rl?
-      own_salary_and_vacation_abilities(user)
+      owned_read(Salary, user)
+      owned_read(Vacation, user)
       event_abilities(user)
     elsif user.is_operario_br?
-      can :resh, Salary do |salary|
-        salary.user_id == user.id
-      end
+      owned_read(Salary, user)
       can :resh, Vacation
       event_abilities(user)
     end
@@ -135,21 +100,20 @@ class Ability
 
   private
 
-  def own_salary_and_vacation_abilities(user)
-    can :resh, Salary do |salary|
-      salary.user_id == user.id
-    end
-
-    can :resh, Vacation do |vacation|
-      vacation.user_id == user.id
-    end
+  def define_aliases
+    alias_action :create, :read, :show, :update, to: :cru
+    alias_action :read, :show, to: :resh
+    alias_action :read, :update, to: :reup
+    alias_action :read, :show, :update, to: :reshup
   end
 
   def event_abilities(user)
     can :create, Event
     can :resh, Event
-    can :update, Event do |event|
-      event.user_id == user.id
-    end
+    can :update, Event, user_id: user.id
+  end
+
+  def owned_read(resource, user)
+    can :resh, resource, user_id: user.id
   end
 end

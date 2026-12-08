@@ -44,10 +44,8 @@ class DisabledUserDatatable < AjaxDatatablesRails::ActiveRecord
   private
 
   def actions(record)
-    user = options[:current_user]
-
-    if user.is_cooradmin_fin? || user.is_aux_th?
-      "<a data-method='patch' href='#{user_enable_path(record)}'><i class='fa fa-toggle-on'></i></a>"
+    if options[:current_user].is_cooradmin_fin? || options[:current_user].is_aux_th?
+      "<a data-method='patch' rel='nofollow' href='#{user_enable_path(record)}'><i class='fa fa-toggle-on'></i></a>"
     else
       "&nbsp;&nbsp;&nbsp;<a>#{t('app_common.tables.no_options')}</a>"
     end
