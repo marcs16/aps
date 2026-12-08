@@ -6,7 +6,12 @@ RSpec.describe 'Users', type: :request do
       email: 'manager@example.com',
       password: 'Password123!',
       full_name: 'Manager User',
+      type_of_id: 'Test ID',
+      number_of_id: 'TEST-ID-102',
+      telephone: 'TEST-PHONE-102',
       position: 'GERENTE',
+      date_of_birth: '01/01/1990',
+      working_since: '01/01/2020',
       can_login: User::CAN_LOGIN
     )
   end
