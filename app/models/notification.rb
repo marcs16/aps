@@ -1,5 +1,4 @@
 class Notification < ApplicationRecord
-
-  scope :owned, ->(id) { where("'#{id}' = ANY(user_id)") }
-  scope :created, -> {where("created_at >= ?", Time.zone.now.ago(12.hours))}
+  scope :owned, ->(id) { where('? = ANY(user_id)', id.to_i) }
+  scope :created, -> { where('created_at >= ?', 12.hours.ago) }
 end
