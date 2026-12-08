@@ -106,7 +106,7 @@ class Ability
             salary.user_id == user.id
           end
           can :resh, Vacation do |vacation|
-            vacation.user_id = user.id
+            vacation.user_id == user.id
           end
           can :resh, Contract
           event_abilities(user)
@@ -117,7 +117,7 @@ class Ability
             salary.user_id == user.id
           end
           can :resh, Vacation do |vacation|
-            vacation.user_id = user.id
+            vacation.user_id == user.id
           end
           can :resh, Contract
           event_abilities(user)
@@ -140,7 +140,7 @@ class Ability
             salary.user_id == user.id
           end
           can :resh, Vacation do |vacation|
-            vacation.user_id = user.id
+            vacation.user_id == user.id
           end
           event_abilities(user)
 
@@ -150,7 +150,7 @@ class Ability
             salary.user_id == user.id
           end
           can :resh, Vacation do |vacation|
-            vacation.user_id = user.id
+            vacation.user_id == user.id
           end
           event_abilities(user)
 
@@ -160,7 +160,7 @@ class Ability
             salary.user_id == user.id
           end
           can :resh, Vacation do |vacation|
-            vacation.user_id = user.id
+            vacation.user_id == user.id
           end
           event_abilities(user)
 
@@ -170,7 +170,7 @@ class Ability
             salary.user_id == user.id
           end
           can :resh, Vacation do |vacation|
-            vacation.user_id = user.id
+            vacation.user_id == user.id
           end
           can :resh, Device
           can :report_devices, Device
@@ -183,7 +183,7 @@ class Ability
             salary.user_id == user.id
           end
           can :resh, Vacation do |vacation|
-            vacation.user_id = user.id
+            vacation.user_id == user.id
           end
           event_abilities(user)
 
@@ -192,7 +192,7 @@ class Ability
             salary.user_id == user.id
           end
           can :resh, Vacation do |vacation|
-            vacation.user_id = user.id
+            vacation.user_id == user.id
           end
           event_abilities(user)
 
@@ -201,7 +201,7 @@ class Ability
             salary.user_id == user.id
           end
           can :resh, Vacation do |vacation|
-            vacation.user_id = user.id
+            vacation.user_id == user.id
           end
           event_abilities(user)
 
