@@ -33,8 +33,7 @@ class EventsController < ApplicationController
   # POST /events
   # POST /events.json
   def create
-    @event = Event.new(event_params)
-    @event.user_id = current_user.id
+    @event = current_user.events.new(event_params)
     respond_to do |format|
       if @event.save
         @current_event = JSON.parse(@event.members)
@@ -82,7 +81,7 @@ class EventsController < ApplicationController
     end
     # Only allow a list of trusted parameters through.
     def event_params
-      params.require(:event).permit(:title, :description, :start_date, :end_date,  :user_id,:members =>[])
+      params.require(:event).permit(:title, :description, :start_date, :end_date, :members =>[])
     end
 
     def notify_event(people, event, start_date, end_date)
@@ -118,7 +117,7 @@ class EventsController < ApplicationController
     end
 
     def usr_names
-      @users = User.where(can_login: "si").select("full_name")
+      @users = User.active.select("full_name")
     end
 
 end

@@ -1,6 +1,10 @@
 class Contract < ApplicationRecord
   before_save :calculate_execution_rate
 
+  validates :code, presence: true, uniqueness: true
+  validates :contractor, presence: true
+  validates :object, presence: true
+
   private
 
   def calculate_execution_rate

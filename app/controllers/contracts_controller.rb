@@ -74,7 +74,7 @@ class ContractsController < ApplicationController
     end
 
     def set_users
-        @users = User.where(can_login: "si").select("full_name")
+        @users = User.active.select("full_name")
     end
 
     # to reciube an  imported file
