@@ -84,6 +84,6 @@ class ContractsController < ApplicationController
 
     # Only allow a list of trusted parameters through.
     def contract_params
-      params.require(:contract).permit(:code, :contractor, :object, :initiation_act, :dead_line, :lit_value, :value, :executed_value, :execution_rate, :observations, :status, :supervisor)
+      params.require(:contract).permit(:code, :contractor, :object, :initiation_act, :dead_line, :lit_value, :value, :executed_value, :observations, :status, :supervisor)
     end
 end
