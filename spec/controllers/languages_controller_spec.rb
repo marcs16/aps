@@ -1,32 +1,52 @@
 require 'rails_helper'
 
 RSpec.describe LanguagesController, type: :controller do
-    it 'validates permission' do
-        lang_params = {
-            language: {
-            abbreviatn: 'fr',
-            descritin: 'frances'
-            }
-            
-        }
-        should permit(:abbreviation, :description).
-        for(:create, params: {language: {
-            abbreviatn: 'fr',
-            descritin: 'frances'
-            }}).on(:language)
-        
-    end
+  let!(:user) do
+    User.create!(
+      email: 'languages@example.com',
+      password: 'Password123!',
+      full_name: 'Languages Admin',
+      position: 'GERENTE'
+    )
+  end
 
-    describe "Language #create" do
-        it "returns http success" do
-            lang_params = {
-                language: {
-                abbreviation: 'fr',
-                descrition: 'frances'
-                }
-            }
-            post :create, params: lang_params
-            expect(response).to have_http_status(:success)
-        end
+  before do
+    sign_in user
+  end
+
+  describe 'strong parameters' do
+    it 'permits only abbreviation and description' do
+      controller.params = ActionController::Parameters.new(
+        language: {
+          abbreviation: 'fr',
+          description: 'Frances',
+          unexpected: 'ignored'
+        }
+      )
+
+      permitted = controller.send(:language_params)
+
+      expect(permitted.to_h).to eq(
+        'abbreviation' => 'fr',
+        'description' => 'Frances'
+      )
     end
+  end
+
+  describe 'POST #create' do
+    it 'creates a language and redirects to it' do
+      expect do
+        post :create, params: {
+          language: {
+            abbreviation: 'fr',
+            description: 'Frances'
+          }
+        }
+      end.to change(Language, :count).by(1)
+
+      language = Language.find_by!(abbreviation: 'fr')
+
+      expect(response).to redirect_to(language_path(language))
+    end
+  end
 end

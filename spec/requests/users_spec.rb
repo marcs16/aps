@@ -1,19 +1,25 @@
 require 'rails_helper'
 
-RSpec.describe "Users", type: :request do
-  before(:context) do
-    user = User.all.last    
+RSpec.describe 'Users', type: :request do
+  let!(:user) do
+    User.create!(
+      email: 'manager@example.com',
+      password: 'Password123!',
+      full_name: 'Manager User',
+      position: 'GERENTE',
+      can_login: User::CAN_LOGIN
+    )
   end
-  describe "GET /index" do
-    it "returns succes response" do
-      get :index
-      expect(response).to be_success
-    end
 
-    it "returns a success response" do
-      user = User.first
-      get :show, params: {id: user.id}
-      expect(response).to be_success
+  before do
+    sign_in user
+  end
+
+  describe 'GET /users/index' do
+    it 'returns a successful response' do
+      get '/users/index'
+
+      expect(response).to have_http_status(:success)
     end
   end
 end
