@@ -37,6 +37,8 @@ gem 'turbolinks', '~> 5'
 gem 'jbuilder', '~> 2.5'
 gem 'i18n', '~> 1.8', '>= 1.8.2'
 
+gem 'dotenv-rails', groups: [:development, :test]
+
 group :development, :test do
   gem 'byebug', platforms: [:mri, :mingw, :x64_mingw]
   gem 'rspec-rails', '~> 4.1'

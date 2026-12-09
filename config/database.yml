@@ -14,8 +14,8 @@ test:
   pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
   host: <%= ENV.fetch("DB_HOST", "localhost") %>
   port: <%= ENV.fetch("DB_PORT", 5432) %>
-  database: <%= ENV.fetch("DB_NAME", "aps_test") %>
-  username: <%= ENV.fetch("DB_USERNAME", "postgres") %>
+  database: <%= ENV.fetch("DB_NAME_TEST", "aps_test") %>
+  username: <%= ENV.fetch("DB_USERNAME_TEST", "postgres") %>
   password: <%= ENV["DB_PASSWORD"] %>
 
 production:
