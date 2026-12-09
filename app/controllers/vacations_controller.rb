@@ -50,8 +50,8 @@ class VacationsController < ApplicationController
   # PATCH/PUT /vacations/1.json
   def update
     respond_to do |format|
-      format.html { redirect_to @vacation, info: t('app_common.models.vacations.actions.updated') }
       if @vacation.update(vacation_params)
+        format.html { redirect_to @vacation, info: t('app_common.models.vacations.actions.updated') }
         format.json { render :show, status: :ok, location: @vacation }
       else
         format.html { render :edit }
