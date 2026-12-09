@@ -4,7 +4,7 @@ git_source(:github) { |repo| "https://github.com/#{repo}.git" }
 ruby '3.1.7'
 
 gem 'concurrent-ruby', '1.3.4'
-gem 'rails', '~> 6.0.6'
+gem 'rails', '~> 6.1.7', '>= 6.1.7.10'
 gem 'pg'
 gem 'puma', '~> 3.12'
 
@@ -22,10 +22,10 @@ gem 'ckeditor', '~> 5.1.0'
 gem 'twilio-ruby', '~> 5.47'
 
 gem 'bootstrap-sass'
-gem 'font-awesome-rails'
-gem 'jquery-rails', '~> 4.3', '>= 4.3.5'
+gem 'font-awesome-rails', '~> 4.7', '>= 4.7.0.9'
 gem 'fullcalendar-rails'
 gem 'momentjs-rails'
+gem 'jquery-rails', '~> 4.3', '>= 4.3.5'
 gem 'jquery-datatables', '~> 1.10', '>= 1.10.20'
 gem 'ajax-datatables-rails', '~> 1.2'
 gem 'dropzonejs-rails', '~> 0.8.5'
