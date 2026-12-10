@@ -42,7 +42,7 @@ APS is a Ruby on Rails application for internal administrative operations. It ma
 
 - Ruby 3.1.7
 - Bundler 2.6.9
-- PostgreSQL 13+
+- PostgreSQL
 
 ## Setup
 
