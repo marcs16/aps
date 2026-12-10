@@ -1,8 +1,42 @@
 # APS
 
-APS is a Ruby on Rails application for internal administrative operations. It manages employees, meetings, contracts, devices, maintenance records, salaries, vacations, notifications, languages, and role-based access.
+A Ruby on Rails application for internal administrative operations, originally built to support day-to-day business processes around employees, contracts, meetings, devices, maintenance, salaries, vacations, notifications, and access control.
 
-The project was originally built on Rails 5 and has been modernized to run on Ruby 3.1.7 and Rails 6.1.7.10 while preserving the existing application behavior. The hardening work focuses on maintainability, safer configuration, stronger domain rules, authorization, automated tests, reproducible demo data, and continuous integration.
+The project has been modernized from its original Rails 5 codebase to **Ruby 3.1.7 and Rails 6.1.7.10**, with a focus on maintainability, safer configuration, stronger domain rules, automated testing, reproducible local setup, and CI.
+
+## What this project demonstrates
+
+- Modernizing and stabilizing a legacy Rails application
+- Authentication with Devise
+- Role-based authorization with CanCanCan
+- Domain validations and business rules
+- Service-object extraction from controller logic
+- PostgreSQL-backed application design
+- Environment-based configuration with Dotenv
+- Idempotent seed data for reproducible setup
+- RSpec and Shoulda Matchers
+- GitHub Actions CI
+- External integration through Twilio
+- Excel reporting and administrative workflows
+
+## Main capabilities
+
+- Employee management
+- User activation and deactivation
+- Password recovery
+- Role-based access control
+- Meeting and event scheduling
+- Participant notifications
+- Device inventory
+- Device maintenance tracking
+- Contract management
+- Automatic contract execution-rate calculation
+- Salary records
+- Vacation records
+- Language switching
+- Excel exports
+- SMS integration
+- Reproducible demo data
 
 ## Tech stack
 
@@ -11,50 +45,105 @@ The project was originally built on Rails 5 and has been modernized to run on Ru
 - PostgreSQL
 - Devise
 - CanCanCan
-- RSpec + Shoulda Matchers
-- jQuery / Turbolinks / asset pipeline
+- RSpec
+- Shoulda Matchers
+- jQuery
+- Turbolinks
 - Bootstrap Sass
 - DataTables
-- CarrierWave + MiniMagick
+- CarrierWave
+- MiniMagick
 - CKEditor
 - caxlsx
-- Twilio integration
+- Twilio
+- Dotenv
 - GitHub Actions
 
-The application currently retains its original Rails 5.2 framework defaults while running on Rails 6.1. This keeps the runtime upgrade separate from framework-default behavioral changes.
+## Modernization and backend hardening
 
-## Main capabilities
+The repository includes work to improve the original application without rewriting its business behavior from scratch.
 
-- Employee management and account activation/deactivation
-- Role-based authorization
-- Password reset through Devise
-- Meeting and event scheduling
-- Participant notifications
-- Device inventory and maintenance records
-- Contract tracking with automatic execution-rate calculation
-- Salary and vacation records
-- Language switching
-- Excel exports
-- Seeded demo data for local evaluation
+Key improvements include:
 
-## Backend hardening
+- upgraded runtime support to Ruby 3.1.7
+- upgraded Rails to 6.1.7.10
+- replaced hard-coded database credentials with environment variables
+- added local `.env` support for development and test
+- added `.env.example` for reproducible setup
+- introduced idempotent demo seeds
+- strengthened model validations
+- improved ownership and role-based authorization
+- changed account mutations to safer non-GET routes
+- extracted event participant notification logic into a service object
+- replaced unsafe notification query construction with parameterized ActiveRecord queries
+- reduced controller responsibilities
+- expanded RSpec coverage across models, requests, controllers, and services
+- added PostgreSQL-backed CI with GitHub Actions
 
-The modernization work includes:
+## Architecture
 
-- Ruby 3.1 compatibility
-- Rails 6.1 migration
-- Environment-based database configuration
-- Dotenv support for development and test
-- Idempotent demo seeds
-- Domain validations
-- Ownership-based authorization
-- Safer non-GET routes for account mutations
-- Event notification service extraction
-- Parameterized notification queries
-- Reduced controller responsibilities
-- RSpec coverage for core behavior
-- Removal of hard-coded local credentials
-- PostgreSQL-backed GitHub Actions CI
+Authentication is handled by **Devise** and authorization by **CanCanCan**.
+
+Business behavior that does not belong directly in controllers is progressively extracted into service objects.
+
+Example:
+
+```text
+app/services/events/notify_participants.rb
+```
+
+This service resolves event participants and creates the related notifications without keeping that behavior inside the controller.
+
+The application also includes a dedicated SMS integration:
+
+```text
+app/services/send_sms.rb
+```
+
+## Core domain models
+
+```text
+User
+Event
+Contract
+Device
+Maintaince
+Salary
+Vacation
+Notification
+Message
+Language
+Archive
+```
+
+Examples of domain behavior include:
+
+- users can be active or inactive
+- events validate that their end time is later than their start time
+- devices require a unique inventory number
+- contracts calculate their execution percentage from total and executed values
+
+## Project structure
+
+```text
+app/
+  controllers/
+  models/
+  services/
+    events/
+      notify_participants.rb
+    send_sms.rb
+
+spec/
+  controllers/
+  models/
+  requests/
+  services/
+
+.github/
+  workflows/
+    ci.yml
+```
 
 ## Requirements
 
@@ -77,15 +166,13 @@ Install dependencies:
 bundle _2.6.9_ install
 ```
 
-Create your local environment file:
+Create the local environment file:
 
 ```bash
 cp .env.example .env
 ```
 
-Adjust the values in `.env` for your local PostgreSQL installation.
-
-## Environment variables
+Example configuration:
 
 ```env
 DB_HOST=localhost
@@ -98,9 +185,9 @@ DB_PASSWORD=
 SEED_ADMIN_PASSWORD=Password123!
 ```
 
-The `.env` file is ignored by Git and should never contain committed credentials.
+Real credentials should never be committed.
 
-## Database setup
+## Database
 
 Prepare the development database:
 
@@ -114,7 +201,7 @@ Load demo data:
 DISABLE_SPRING=1 bundle _2.6.9_ exec rails db:seed
 ```
 
-The seed is idempotent, so it can be executed repeatedly without duplicating the demo records.
+The seed is idempotent and can be executed multiple times safely.
 
 ## Demo data
 
@@ -122,7 +209,7 @@ The seed creates:
 
 - 1 administrator
 - 2 languages
-- 2 meetings/events
+- 2 events
 - 2 devices
 - 2 contracts
 
@@ -133,24 +220,18 @@ Email: admin@aps.local
 Password: Password123!
 ```
 
-Change the local seed password through `SEED_ADMIN_PASSWORD` in `.env`.
+The password can be overridden through `SEED_ADMIN_PASSWORD`.
 
-## Running the application
+## Run the application
 
 ```bash
 DISABLE_SPRING=1 bundle _2.6.9_ exec rails server
 ```
 
-Open:
+Then open:
 
 ```text
 http://localhost:3000
-```
-
-On macOS, if an Objective-C fork safety error appears:
-
-```bash
-OBJC_DISABLE_INITIALIZE_FORK_SAFETY=YES DISABLE_SPRING=1 bundle _2.6.9_ exec rails server
 ```
 
 ## Tests
@@ -161,54 +242,28 @@ Prepare the test database:
 RAILS_ENV=test DISABLE_SPRING=1 bundle _2.6.9_ exec rails db:prepare
 ```
 
-Run the full RSpec suite:
+Run the suite:
 
 ```bash
 OBJC_DISABLE_INITIALIZE_FORK_SAFETY=YES DISABLE_SPRING=1 bundle _2.6.9_ exec rspec
 ```
 
-The suite covers model validations, authorization rules, event notifications, services, and request/controller behavior.
+The suite covers core model behavior, authorization, event notification logic, services, and request/controller behavior.
 
 ## Continuous integration
 
-GitHub Actions runs the RSpec suite against PostgreSQL on every push and pull request.
+GitHub Actions runs the test suite against PostgreSQL on pushes and pull requests.
 
 The workflow:
 
 - starts PostgreSQL 13
-- installs Ruby 3.1.7 and Bundler 2.6.9
+- installs Ruby 3.1.7
+- installs Bundler 2.6.9
 - prepares the test database
-- runs the full RSpec suite
-
-## Key domain components
-
-```text
-app/models/
-  user.rb
-  event.rb
-  contract.rb
-  device.rb
-  maintaince.rb
-  salary.rb
-  vacation.rb
-  notification.rb
-  language.rb
-
-app/services/
-  events/notify_participants.rb
-  send_sms.rb
-
-spec/
-  models/
-  requests/
-  services/
-  controllers/
-```
-
-## Architecture notes
-
-Authentication is handled with Devise and authorization with CanCanCan. Business behavior that does not belong in controllers is progressively extracted into service objects, such as event participant notification. Database configuration is environment-driven, and local secrets are loaded from `.env` only in development and test.
+- runs RSpec
 
 ## Upgrade strategy
 
-Rails 6.1 is introduced first while the application keeps its previous framework defaults. Moving `config.load_defaults` can be handled separately so dependency/runtime changes are not mixed with framework-default behavioral changes.
+The application currently runs Rails 6.1 while retaining its previous Rails 5.2 framework defaults.
+
+That separation is intentional: runtime/dependency upgrades are validated independently from framework-default behavioral changes, reducing the risk of mixing unrelated migration problems in the same step.
