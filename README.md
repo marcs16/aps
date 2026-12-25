@@ -2,6 +2,19 @@
 
 APS is a Ruby on Rails application for internal administrative operations. It manages employees, meetings, contracts, devices, maintenance records, salaries, vacations, notifications, languages, and user access.
 
+
+## Demo walkthrough
+
+After [setup](#setup) and [loading demo data](#database-setup), start the application and sign in with the [demo account](#demo-account).
+
+The seed provides an administrator, two events, two devices, and two contracts. For example, explore the event **Monthly Operations Review**, device **Administration Laptop** (`LAP-001`), and contract **APS-001** to see how the application presents administrative records.
+
+The demo account and data are intended for local use. The administrator password can be set with `SEED_ADMIN_PASSWORD`.
+
+### Design decision
+
+The sample records use find-or-create operations in the seed, making the walkthrough repeatable without creating duplicates for those records. The application also uses role-based authorization to control access to administrative functionality.
+
 ## Main features
 
 - Employee management
